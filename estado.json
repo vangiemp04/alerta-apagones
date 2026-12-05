@@ -1,30 +1,30 @@
 {
-  "timestamp": "12/04/2026 08:20 PM",
+  "timestamp": "12/04/2026 08:25 PM",
   "regiones": {
     "ARECIBO": {
-      "averia": 1744,
-      "planificados": 31,
-      "total": 1775
+      "averia": 1749,
+      "planificados": 30,
+      "total": 1779
     },
     "BAYAMON": {
-      "averia": 3882,
+      "averia": 3914,
       "planificados": 0,
-      "total": 3882
+      "total": 3914
     },
     "CAROLINA": {
-      "averia": 337,
+      "averia": 339,
       "planificados": 0,
-      "total": 337
+      "total": 339
     },
     "CAGUAS": {
-      "averia": 1302,
+      "averia": 1303,
       "planificados": 0,
-      "total": 1302
+      "total": 1303
     },
     "MAYAGUEZ": {
-      "averia": 2104,
+      "averia": 2105,
       "planificados": 39,
-      "total": 2143
+      "total": 2144
     },
     "PONCE": {
       "averia": 174,
@@ -32,9 +32,9 @@
       "total": 174
     },
     "SAN JUAN": {
-      "averia": 1266,
+      "averia": 1267,
       "planificados": 160,
-      "total": 1426
+      "total": 1427
     }
   }
 }
