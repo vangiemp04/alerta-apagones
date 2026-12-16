@@ -7,9 +7,9 @@
       "total": 235
     },
     "BAYAMON": {
-      "averia": 27,
+      "averia": 28,
       "planificados": 800,
-      "total": 827
+      "total": 828
     },
     "CAROLINA": {
       "averia": 139,
@@ -17,9 +17,9 @@
       "total": 139
     },
     "CAGUAS": {
-      "averia": 571,
-      "planificados": 125,
-      "total": 696
+      "averia": 1012,
+      "planificados": 353,
+      "total": 1365
     },
     "MAYAGUEZ": {
       "averia": 139,
@@ -32,9 +32,9 @@
       "total": 5134
     },
     "SAN JUAN": {
-      "averia": 86,
+      "averia": 87,
       "planificados": 442,
-      "total": 528
+      "total": 529
     }
   }
 }
