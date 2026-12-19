@@ -7,29 +7,29 @@
       "total": 13
     },
     "BAYAMON": {
-      "averia": 2,
+      "averia": 3,
       "planificados": 21,
-      "total": 23
+      "total": 24
     },
     "CAROLINA": {
-      "averia": 187,
+      "averia": 188,
       "planificados": 4993,
-      "total": 5180
+      "total": 5181
     },
     "CAGUAS": {
-      "averia": 261,
+      "averia": 269,
       "planificados": 0,
-      "total": 261
+      "total": 269
     },
     "MAYAGUEZ": {
-      "averia": 46,
+      "averia": 22,
       "planificados": 0,
-      "total": 46
+      "total": 22
     },
     "PONCE": {
-      "averia": 145,
+      "averia": 146,
       "planificados": 0,
-      "total": 145
+      "total": 146
     },
     "SAN JUAN": {
       "averia": 62,
