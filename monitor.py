@@ -17,7 +17,7 @@ Un apagon planificado lo anunciaron con semanas de anticipacion.
 No es noticia, no mueve a nadie, y si alertas por el te ahogas en ruido.
 Un apagon INESPERADO si es un evento.
 
-Este script solo te avisa por averias reales y MASIVAS (100,000 o mas).
+Este script solo te avisa por averias reales de 50,000 clientes o mas.
 """
 
 import json
@@ -48,13 +48,15 @@ REGIONES_TARGET = [
     "SAN JUAN",
 ]
 
-# Solo se avisa por APAGONES MASIVOS: total de clientes con averia real
-# en toda la isla. Los pequenos quedan en el dashboard y el historico.
-UMBRAL_MASIVO = 100_000
-
-# El evento se da por terminado al bajar de aqui. La distancia entre los dos
-# numeros evita avisos repetidos si el total sube y baja cerca de 100,000.
-UMBRAL_CIERRE = 80_000
+# Solo se avisa por apagones GRANDES: total de clientes con averia real en
+# toda la isla. Los pequenos quedan en el dashboard y el historico.
+# (clientes para avisar, clientes para dar el nivel por terminado, nombre)
+# La distancia entre los dos numeros evita avisos repetidos si el total
+# sube y baja cerca de la marca.
+NIVELES = [
+    (50_000, 40_000, "Apagón mayor"),
+    (100_000, 80_000, "Apagón masivo"),
+]
 
 # Lecturas seguidas de LUMA para confirmar (evita avisar por un dato erroneo).
 LECTURAS_CONFIRMAR = 2
@@ -140,9 +142,11 @@ def guardar_estado(regiones, timestamp):
 
 
 def cargar_evento():
-    base = {"activo": False, "lecturas": 0, "timestamp": ""}
+    """nivel: 0 = nada, 1 = 50,000 o mas, 2 = 100,000 o mas."""
+    base = {"nivel": 0, "suben": 0, "bajan": 0, "timestamp": ""}
     try:
-        base.update(json.loads(ARCHIVO_EVENTO.read_text()))
+        guardado = json.loads(ARCHIVO_EVENTO.read_text())
+        base.update({k: guardado[k] for k in base if k in guardado})
     except (OSError, ValueError, TypeError):
         pass
     return base
@@ -154,22 +158,27 @@ def guardar_evento(evento):
 
 def evaluar_evento(evento, isla, timestamp):
     """
-    Decide si hay que avisar. Devuelve (evento nuevo, avisar).
-    Avisa una sola vez por apagon masivo, y no vuelve a avisar hasta que
-    el total baje de UMBRAL_CIERRE y suba otra vez.
+    Decide si hay que avisar. Devuelve (evento nuevo, nivel a avisar o 0).
+    Avisa una vez al llegar a cada nivel. No repite un nivel hasta que el
+    total baje de su marca de cierre y vuelva a subir.
     """
     if timestamp == evento["timestamp"]:
-        return evento, False  # LUMA no ha publicado data nueva
+        return evento, 0  # LUMA no ha publicado data nueva
 
-    activo = evento["activo"]
-    cruza = isla < UMBRAL_CIERRE if activo else isla >= UMBRAL_MASIVO
-    lecturas = evento["lecturas"] + 1 if cruza else 0
-    avisar = False
-    if lecturas >= LECTURAS_CONFIRMAR:
-        avisar = not activo
-        activo = not activo
-        lecturas = 0
-    return {"activo": activo, "lecturas": lecturas, "timestamp": timestamp}, avisar
+    nivel = evento["nivel"]
+    alcanza = sum(isla >= avisa for avisa, _, _ in NIVELES)
+    sostiene = sum(isla >= cierra for _, cierra, _ in NIVELES)
+    suben = evento["suben"] + 1 if alcanza > nivel else 0
+    bajan = evento["bajan"] + 1 if sostiene < nivel else 0
+    avisar = 0
+    if suben >= LECTURAS_CONFIRMAR:
+        nivel = avisar = alcanza
+        suben = 0
+    elif bajan >= LECTURAS_CONFIRMAR:
+        nivel = sostiene
+        bajan = 0
+    return {"nivel": nivel, "suben": suben, "bajan": bajan,
+            "timestamp": timestamp}, avisar
 
 
 def guardar_historico(regiones, timestamp):
@@ -257,11 +266,12 @@ def ciclo(anteriores):
     )
     print(f"  {timestamp}  isla={isla_averia:<5} ({salto_isla:+})  {detalle}")
 
-    evento, avisar = evaluar_evento(cargar_evento(), isla_averia, timestamp)
-    if avisar and not avisar_masivo(actuales, isla_averia, timestamp):
+    previo = cargar_evento()
+    evento, avisar = evaluar_evento(previo, isla_averia, timestamp)
+    if avisar and not avisar_apagon(avisar, actuales, isla_averia, timestamp):
         # No se pudo crear el aviso: se reintenta en la proxima lectura.
-        evento = {"activo": False, "lecturas": LECTURAS_CONFIRMAR - 1,
-                  "timestamp": timestamp}
+        evento = {"nivel": previo["nivel"], "suben": LECTURAS_CONFIRMAR - 1,
+                  "bajan": 0, "timestamp": timestamp}
 
     guardar_evento(evento)
     guardar_estado(actuales, timestamp)
@@ -270,9 +280,12 @@ def ciclo(anteriores):
     return actuales
 
 
-def avisar_masivo(actuales, isla_averia, timestamp):
+def avisar_apagon(nivel, actuales, isla_averia, timestamp):
     nombres = {"BAYAMON": "Bayamón", "MAYAGUEZ": "Mayagüez"}
-    titulo = f"Apagón masivo: {isla_averia:,} clientes sin luz en la isla"
+    # OJO: la regla de Outlook que reenvia al equipo busca en el asunto la
+    # frase "clientes sin luz en la isla". Si la cambias, cambia la regla.
+    titulo = (f"{NIVELES[nivel - 1][2]}: {isla_averia:,} "
+              "clientes sin luz en la isla")
     lineas = [
         f"**Clientes sin servicio por avería en la isla:** {isla_averia:,}",
         "",
