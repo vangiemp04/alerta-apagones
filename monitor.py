@@ -17,7 +17,7 @@ Un apagon planificado lo anunciaron con semanas de anticipacion.
 No es noticia, no mueve a nadie, y si alertas por el te ahogas en ruido.
 Un apagon INESPERADO si es un evento.
 
-Este script solo te avisa por averias reales.
+Este script solo te avisa por averias reales y MASIVAS (100,000 o mas).
 """
 
 import json
@@ -48,13 +48,16 @@ REGIONES_TARGET = [
     "SAN JUAN",
 ]
 
-# Cuantos clientes con AVERIA REAL nuevos, en una sola region,
-# para que te avise. El baseline normal ronda 100-300 por region.
-# 500 = algo se rompio de verdad.
-UMBRAL_CLIENTES_REGION = 500
+# Solo se avisa por APAGONES MASIVOS: total de clientes con averia real
+# en toda la isla. Los pequenos quedan en el dashboard y el historico.
+UMBRAL_MASIVO = 100_000
 
-# O si la isla completa sube de golpe (evento mayor / apagon general).
-UMBRAL_CLIENTES_ISLA = 2000
+# El evento se da por terminado al bajar de aqui. La distancia entre los dos
+# numeros evita avisos repetidos si el total sube y baja cerca de 100,000.
+UMBRAL_CIERRE = 80_000
+
+# Lecturas seguidas de LUMA para confirmar (evita avisar por un dato erroneo).
+LECTURAS_CONFIRMAR = 2
 
 # --- Modo continuo ---
 # El cron de GitHub es impuntual: */10 en la practica corre cada 20-45 min.
@@ -67,6 +70,7 @@ TIMEOUT = 30
 DIR = pathlib.Path(__file__).parent
 ARCHIVO_ESTADO = DIR / "estado.json"
 ARCHIVO_HISTORICO = DIR / "historico.csv"
+ARCHIVO_EVENTO = DIR / "evento.json"
 
 # ---------------------------------------------------------------
 
@@ -135,6 +139,39 @@ def guardar_estado(regiones, timestamp):
     )
 
 
+def cargar_evento():
+    base = {"activo": False, "lecturas": 0, "timestamp": ""}
+    try:
+        base.update(json.loads(ARCHIVO_EVENTO.read_text()))
+    except (OSError, ValueError, TypeError):
+        pass
+    return base
+
+
+def guardar_evento(evento):
+    ARCHIVO_EVENTO.write_text(json.dumps(evento, indent=2))
+
+
+def evaluar_evento(evento, isla, timestamp):
+    """
+    Decide si hay que avisar. Devuelve (evento nuevo, avisar).
+    Avisa una sola vez por apagon masivo, y no vuelve a avisar hasta que
+    el total baje de UMBRAL_CIERRE y suba otra vez.
+    """
+    if timestamp == evento["timestamp"]:
+        return evento, False  # LUMA no ha publicado data nueva
+
+    activo = evento["activo"]
+    cruza = isla < UMBRAL_CIERRE if activo else isla >= UMBRAL_MASIVO
+    lecturas = evento["lecturas"] + 1 if cruza else 0
+    avisar = False
+    if lecturas >= LECTURAS_CONFIRMAR:
+        avisar = not activo
+        activo = not activo
+        lecturas = 0
+    return {"activo": activo, "lecturas": lecturas, "timestamp": timestamp}, avisar
+
+
 def guardar_historico(regiones, timestamp):
     """Una linea por corrida. Con esto afinas los umbrales con data real."""
     nuevo = not ARCHIVO_HISTORICO.exists()
@@ -170,7 +207,7 @@ def sh(cmd, check=False):
 
 def git_guardar():
     """Commitea el estado. Reintenta rebaseando si el push choca."""
-    sh(["git", "add", "estado.json", "historico.csv"])
+    sh(["git", "add", "estado.json", "historico.csv", "evento.json"])
     if sh(["git", "diff", "--staged", "--quiet"])[0] == 0:
         return  # nada cambio
     sh(["git", "commit", "-m", "Actualizar estado [skip ci]"])
@@ -186,11 +223,12 @@ def abrir_issue(titulo, cuerpo):
     repo = os.environ.get("GITHUB_REPOSITORY")
     if not repo or not os.environ.get("GH_TOKEN"):
         print(f"  [local] Issue que se abriria: {titulo}")
-        return
+        return True
     cod, out = sh(["gh", "issue", "create", "--title", titulo,
                    "--body", cuerpo, "--repo", repo], check=True)
     print(f"  Issue abierto: {out.splitlines()[-1] if out else 'ok'}" if not cod
           else "  ! fallo el Issue")
+    return not cod
 
 
 def ciclo(anteriores):
@@ -213,60 +251,42 @@ def ciclo(anteriores):
         anteriores.get(n, actuales[n])["averia"] for n in actuales
     ) if anteriores else isla_averia
 
-    saltos = []
-    for nombre in sorted(actuales):
-        ahora = actuales[nombre]["averia"]
-        antes = anteriores.get(nombre, {}).get("averia", ahora) if anteriores else ahora
-        if ahora - antes >= UMBRAL_CLIENTES_REGION:
-            saltos.append((nombre, antes, ahora, ahora - antes))
-
     salto_isla = isla_averia - isla_antes
     detalle = "  ".join(
         f"{n[:3]}={actuales[n]['averia']}" for n in sorted(actuales)
     )
     print(f"  {timestamp}  isla={isla_averia:<5} ({salto_isla:+})  {detalle}")
 
+    evento, avisar = evaluar_evento(cargar_evento(), isla_averia, timestamp)
+    if avisar and not avisar_masivo(actuales, isla_averia, timestamp):
+        # No se pudo crear el aviso: se reintenta en la proxima lectura.
+        evento = {"activo": False, "lecturas": LECTURAS_CONFIRMAR - 1,
+                  "timestamp": timestamp}
+
+    guardar_evento(evento)
     guardar_estado(actuales, timestamp)
     guardar_historico(actuales, timestamp)
     git_guardar()
+    return actuales
 
-    evento_isla = salto_isla >= UMBRAL_CLIENTES_ISLA
-    if not saltos and not evento_isla:
-        return actuales
 
-    if evento_isla:
-        titulo = f"Apagon mayor: +{salto_isla:,} clientes en la isla"
-    else:
-        peor = max(saltos, key=lambda x: x[3])
-        titulo = f"Apagon en {peor[0]}: +{peor[3]:,} clientes"
-
+def avisar_masivo(actuales, isla_averia, timestamp):
+    nombres = {"BAYAMON": "Bayamón", "MAYAGUEZ": "Mayagüez"}
+    titulo = f"Apagón masivo: {isla_averia:,} clientes sin luz en la isla"
     lineas = [
-        f"**Data de LUMA:** {timestamp}",
+        f"**Clientes sin servicio por avería en la isla:** {isla_averia:,}",
         "",
-        f"**Averia real en la isla:** {isla_averia:,} clientes "
-        f"({salto_isla:+,} desde la revision anterior)",
-        "",
-        "| Region | Averia real | Cambio | Planificados |",
-        "|---|---:|---:|---:|",
+        "| Región | Clientes sin servicio por avería |",
+        "|---|---:|",
     ]
-    for nombre in sorted(actuales):
-        ahora = actuales[nombre]["averia"]
-        antes = anteriores.get(nombre, {}).get("averia", ahora) if anteriores else ahora
-        marca = " **<-**" if any(s[0] == nombre for s in saltos) else ""
-        lineas.append(
-            f"| {nombre}{marca} | {ahora:,} | {ahora - antes:+,} | "
-            f"{actuales[nombre]['planificados']:,} |"
-        )
+    for n, d in sorted(actuales.items(), key=lambda x: -x[1]["averia"]):
+        lineas.append(f"| {nombres.get(n, n.title())} | {d['averia']:,} |")
     lineas += [
         "",
-        "*Averia real = clientes sin servicio menos mantenimiento programado.*",
-        "",
-        "Fuente: mapa de interrupciones de MiLUMA (endpoint no oficial).",
+        f"**Data de LUMA:** {timestamp}. Excluye mantenimiento programado.",
     ]
-
     print(f"  >> ALERTA: {titulo}")
-    abrir_issue(titulo, "\n".join(lineas))
-    return actuales
+    return abrir_issue(titulo, "\n".join(lineas))
 
 
 def main():
