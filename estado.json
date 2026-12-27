@@ -1,5 +1,5 @@
 {
-  "timestamp": "12/27/2026 07:20 PM",
+  "timestamp": "12/27/2026 07:25 PM",
   "regiones": {
     "ARECIBO": {
       "averia": 352,
@@ -27,14 +27,14 @@
       "total": 476
     },
     "PONCE": {
-      "averia": 203,
+      "averia": 204,
       "planificados": 0,
-      "total": 203
+      "total": 204
     },
     "SAN JUAN": {
-      "averia": 1095,
+      "averia": 1096,
       "planificados": 0,
-      "total": 1095
+      "total": 1096
     }
   }
 }
