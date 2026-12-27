@@ -2,23 +2,24 @@ name: Monitor de apagones
 
 on:
   schedule:
-    # Un solo arranque por hora. GitHub cumple mucho mejor con esto
-    # que con */10, y el script se queda vivo 55 min revisando cada 2.
+    # Respaldo: GitHub se salta muchas corridas del cron. Lo que mantiene
+    # el monitor vivo es el ultimo paso, que lanza la proxima corrida.
     - cron: "3 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
   issues: write
+  actions: write # para que cada corrida pueda lanzar la proxima
 
 concurrency:
   group: monitor-apagones
-  cancel-in-progress: true # el arranque nuevo mata al viejo si quedo colgado
+  cancel-in-progress: false # la nueva espera a que termine la que esta corriendo
 
 jobs:
   revisar:
     runs-on: ubuntu-latest
-    timeout-minutes: 58 # red de seguridad: nunca pasa de la hora
+    timeout-minutes: 70
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -29,4 +30,18 @@ jobs:
           python-version: "3.12"
 
       - name: Monitorear LUMA en continuo
+        id: monitor
+        timeout-minutes: 58 # si se queda colgado, corta y sigue al proximo paso
         run: python monitor.py
+
+      # Si algo fallo, espera 5 minutos para no relanzar sin parar.
+      # Para detener el monitor: Actions > Monitor de apagones > Disable workflow.
+      - name: Lanzar la proxima corrida
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ steps.monitor.outcome }}" != "success" ]; then sleep 300; fi
+          for i in 1 2 3; do
+            gh workflow run monitor.yml --repo "$GITHUB_REPOSITORY" --ref main && exit 0
+            sleep 20
+          done
+          exit 1
