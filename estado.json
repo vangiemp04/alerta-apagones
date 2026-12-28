@@ -1,5 +1,5 @@
 {
-  "timestamp": "12/28/2026 12:30 PM",
+  "timestamp": "12/28/2026 12:35 PM",
   "regiones": {
     "ARECIBO": {
       "averia": 987,
@@ -7,14 +7,14 @@
       "total": 987
     },
     "BAYAMON": {
-      "averia": 643,
+      "averia": 644,
       "planificados": 0,
-      "total": 643
+      "total": 644
     },
     "CAROLINA": {
-      "averia": 5,
+      "averia": 6,
       "planificados": 0,
-      "total": 5
+      "total": 6
     },
     "CAGUAS": {
       "averia": 117,
@@ -27,14 +27,14 @@
       "total": 349
     },
     "PONCE": {
-      "averia": 479,
+      "averia": 507,
       "planificados": 0,
-      "total": 479
+      "total": 507
     },
     "SAN JUAN": {
-      "averia": 153,
+      "averia": 142,
       "planificados": 0,
-      "total": 153
+      "total": 142
     }
   }
 }
