@@ -1,5 +1,5 @@
 {
-  "timestamp": "12/28/2026 09:40 PM",
+  "timestamp": "12/28/2026 09:45 PM",
   "regiones": {
     "ARECIBO": {
       "averia": 376,
@@ -17,9 +17,9 @@
       "total": 62
     },
     "CAGUAS": {
-      "averia": 578,
+      "averia": 579,
       "planificados": 0,
-      "total": 578
+      "total": 579
     },
     "MAYAGUEZ": {
       "averia": 779,
@@ -27,9 +27,9 @@
       "total": 779
     },
     "PONCE": {
-      "averia": 543,
+      "averia": 526,
       "planificados": 0,
-      "total": 543
+      "total": 526
     },
     "SAN JUAN": {
       "averia": 66,
