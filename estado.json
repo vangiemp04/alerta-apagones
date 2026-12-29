@@ -1,5 +1,5 @@
 {
-  "timestamp": "12/29/2026 02:10 AM",
+  "timestamp": "12/29/2026 02:15 AM",
   "regiones": {
     "ARECIBO": {
       "averia": 370,
@@ -17,9 +17,9 @@
       "total": 61
     },
     "CAGUAS": {
-      "averia": 913,
+      "averia": 914,
       "planificados": 0,
-      "total": 913
+      "total": 914
     },
     "MAYAGUEZ": {
       "averia": 5,
