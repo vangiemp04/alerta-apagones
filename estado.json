@@ -12,9 +12,9 @@
       "total": 31
     },
     "CAROLINA": {
-      "averia": 20,
+      "averia": 21,
       "planificados": 45,
-      "total": 65
+      "total": 66
     },
     "CAGUAS": {
       "averia": 320,
@@ -22,19 +22,19 @@
       "total": 1325
     },
     "MAYAGUEZ": {
-      "averia": 543,
+      "averia": 496,
       "planificados": 0,
-      "total": 543
+      "total": 496
     },
     "PONCE": {
-      "averia": 268,
+      "averia": 267,
       "planificados": 265,
-      "total": 533
+      "total": 532
     },
     "SAN JUAN": {
-      "averia": 9079,
+      "averia": 9080,
       "planificados": 0,
-      "total": 9079
+      "total": 9080
     }
   }
 }
