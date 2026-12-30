@@ -1,5 +1,5 @@
 {
-  "timestamp": "12/29/2026 08:25 PM",
+  "timestamp": "12/29/2026 08:30 PM",
   "regiones": {
     "ARECIBO": {
       "averia": 807,
@@ -22,9 +22,9 @@
       "total": 9
     },
     "MAYAGUEZ": {
-      "averia": 9382,
+      "averia": 9388,
       "planificados": 0,
-      "total": 9382
+      "total": 9388
     },
     "PONCE": {
       "averia": 222,
