@@ -1,5 +1,5 @@
 {
-  "timestamp": "12/31/2026 03:45 PM",
+  "timestamp": "12/31/2026 03:50 PM",
   "regiones": {
     "ARECIBO": {
       "averia": 305,
@@ -7,9 +7,9 @@
       "total": 305
     },
     "BAYAMON": {
-      "averia": 611,
+      "averia": 608,
       "planificados": 0,
-      "total": 611
+      "total": 608
     },
     "CAROLINA": {
       "averia": 244,
