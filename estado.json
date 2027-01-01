@@ -1,10 +1,10 @@
 {
-  "timestamp": "01/01/2027 01:50 AM",
+  "timestamp": "01/01/2027 01:55 AM",
   "regiones": {
     "ARECIBO": {
-      "averia": 1,
+      "averia": 170,
       "planificados": 0,
-      "total": 1
+      "total": 170
     },
     "BAYAMON": {
       "averia": 2,
@@ -27,9 +27,9 @@
       "total": 138
     },
     "PONCE": {
-      "averia": 4,
+      "averia": 5,
       "planificados": 0,
-      "total": 4
+      "total": 5
     },
     "SAN JUAN": {
       "averia": 0,
