@@ -1,5 +1,5 @@
 {
-  "timestamp": "01/02/2027 02:55 AM",
+  "timestamp": "01/02/2027 03:00 AM",
   "regiones": {
     "ARECIBO": {
       "averia": 38,
@@ -7,9 +7,9 @@
       "total": 38
     },
     "BAYAMON": {
-      "averia": 345,
+      "averia": 346,
       "planificados": 0,
-      "total": 345
+      "total": 346
     },
     "CAROLINA": {
       "averia": 91,
@@ -17,9 +17,9 @@
       "total": 91
     },
     "CAGUAS": {
-      "averia": 23,
+      "averia": 24,
       "planificados": 0,
-      "total": 23
+      "total": 24
     },
     "MAYAGUEZ": {
       "averia": 418,
