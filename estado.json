@@ -1,5 +1,5 @@
 {
-  "timestamp": "01/02/2027 11:35 AM",
+  "timestamp": "01/02/2027 11:40 AM",
   "regiones": {
     "ARECIBO": {
       "averia": 1035,
@@ -12,14 +12,14 @@
       "total": 2
     },
     "CAROLINA": {
-      "averia": 1959,
+      "averia": 1960,
       "planificados": 0,
-      "total": 1959
+      "total": 1960
     },
     "CAGUAS": {
-      "averia": 44,
+      "averia": 43,
       "planificados": 0,
-      "total": 44
+      "total": 43
     },
     "MAYAGUEZ": {
       "averia": 3242,
@@ -32,9 +32,9 @@
       "total": 168
     },
     "SAN JUAN": {
-      "averia": 184,
+      "averia": 185,
       "planificados": 0,
-      "total": 184
+      "total": 185
     }
   }
 }
