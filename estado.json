@@ -1,5 +1,5 @@
 {
-  "timestamp": "01/01/2027 08:55 PM",
+  "timestamp": "01/01/2027 09:00 PM",
   "regiones": {
     "ARECIBO": {
       "averia": 174,
@@ -32,9 +32,9 @@
       "total": 1
     },
     "SAN JUAN": {
-      "averia": 281,
+      "averia": 1549,
       "planificados": 0,
-      "total": 281
+      "total": 1549
     }
   }
 }
