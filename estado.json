@@ -1,5 +1,5 @@
 {
-  "timestamp": "01/02/2027 07:00 AM",
+  "timestamp": "01/02/2027 07:05 AM",
   "regiones": {
     "ARECIBO": {
       "averia": 37,
@@ -7,14 +7,14 @@
       "total": 37
     },
     "BAYAMON": {
-      "averia": 361,
+      "averia": 362,
       "planificados": 0,
-      "total": 361
+      "total": 362
     },
     "CAROLINA": {
-      "averia": 8843,
+      "averia": 8773,
       "planificados": 0,
-      "total": 8843
+      "total": 8773
     },
     "CAGUAS": {
       "averia": 104,
@@ -32,9 +32,9 @@
       "total": 68
     },
     "SAN JUAN": {
-      "averia": 477,
+      "averia": 476,
       "planificados": 0,
-      "total": 477
+      "total": 476
     }
   }
 }
